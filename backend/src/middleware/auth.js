@@ -22,15 +22,15 @@ export async function requireAuth(req, res, next) {
   }
 }
 
-// Alias for authenticate
+
 export const authenticate = requireAuth;
 
 export function requireRole(role) {
   return (req, res, next) => {
     if (!req.user || req.user.role !== role) {
-      return res.status(403).json({ 
-        error: 'Forbidden', 
-        message: `${role.charAt(0).toUpperCase() + role.slice(1)} access required.` 
+      return res.status(403).json({
+        error: 'Forbidden',
+        message: `${role.charAt(0).toUpperCase() + role.slice(1)} access required.`
       });
     }
     next();

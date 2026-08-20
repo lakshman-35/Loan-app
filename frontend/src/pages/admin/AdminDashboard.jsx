@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../lib/api';
-import { Card, StageBadge, MetricCard, Button } from '../../components/ui';
+import { Card, StageBadge, MetricCard, Button, Pagination } from '../../components/ui';
 import { 
   Users, 
   Clock, 
@@ -9,14 +9,11 @@ import {
   IndianRupee, 
   Search, 
   ArrowUpRight, 
-  RefreshCw,
-  Eye,
-  FileText,
-  CreditCard,
-  UserCheck,
-  Building2,
-  ShieldCheck,
-  Calendar
+  RefreshCw, 
+  Eye, 
+  FileText, 
+  CreditCard, 
+  UserCheck 
 } from 'lucide-react';
 
 const STAGE_LABELS = {
@@ -33,6 +30,8 @@ const STAGE_LABELS = {
   rejected: 'Rejected',
 };
 
+const PAGE_SIZE = 10;
+
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('pipeline'); // 'pipeline' | 'loans' | 'customers'
   const [apps, setApps] = useState([]);
@@ -41,6 +40,7 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [page, setPage] = useState(1);
 
   function fetchData() {
     setLoading(true);
@@ -110,6 +110,27 @@ export default function AdminDashboard() {
         (c.phone && c.phone.includes(search));
     });
   }, [customers, search]);
+
+  // Reset pagination when active tab or filters change
+  useEffect(() => {
+    setPage(1);
+  }, [activeTab, search, statusFilter]);
+
+  // Paginated slices (10 per page)
+  const paginatedApps = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return filteredApps.slice(start, start + PAGE_SIZE);
+  }, [filteredApps, page]);
+
+  const paginatedLoans = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return filteredLoans.slice(start, start + PAGE_SIZE);
+  }, [filteredLoans, page]);
+
+  const paginatedCustomers = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return filteredCustomers.slice(start, start + PAGE_SIZE);
+  }, [filteredCustomers, page]);
 
   return (
     <div className="space-y-6">
@@ -274,80 +295,89 @@ export default function AdminDashboard() {
               <p className="text-xs text-[#667085]">Try modifying your search or status filter.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[#E4E7EC] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
-                    <th className="px-5 py-3">Applicant Name</th>
-                    <th className="px-5 py-3">Requested Amount</th>
-                    <th className="px-5 py-3">Tenure</th>
-                    <th className="px-5 py-3">Current Step</th>
-                    <th className="px-5 py-3">Status</th>
-                    <th className="px-5 py-3">Submission Date</th>
-                    <th className="px-5 py-3 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E4E7EC]">
-                  {filteredApps.map((a) => (
-                    <tr key={a.id} className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="px-5 py-3.5">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded bg-[#EAF2FB] text-[#123B6D] flex items-center justify-center font-bold text-xs shrink-0 border border-[#C7DDF3]">
-                            {a.applicantName ? a.applicantName.charAt(0).toUpperCase() : 'U'}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="font-semibold text-[#172033] truncate">
-                              {a.applicantName || 'Anonymous Applicant'}
-                            </p>
-                            <p className="text-[11px] text-[#667085] font-mono truncate max-w-[170px]">
-                              {a.email || a.phone}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="px-5 py-3.5 font-mono font-bold text-[#172033] tabular text-xs">
-                        {a.loanAmountRequested 
-                          ? `₹${Number(a.loanAmountRequested).toLocaleString('en-IN')}` 
-                          : '—'}
-                      </td>
-
-                      <td className="px-5 py-3.5 text-[#344054]">
-                        {a.tenure ? `${a.tenure} Mo` : '—'}
-                      </td>
-
-                      <td className="px-5 py-3.5">
-                        <span className="text-[11px] font-medium text-[#344054] bg-[#F2F4F7] px-2 py-0.5 rounded border border-[#E4E7EC]">
-                          {STAGE_LABELS[a.stage] || a.stage}
-                        </span>
-                      </td>
-
-                      <td className="px-5 py-3.5">
-                        <StageBadge status={a.status} />
-                      </td>
-
-                      <td className="px-5 py-3.5 text-[#667085] text-xs font-mono">
-                        {a.submittedAt ? new Date(a.submittedAt).toLocaleDateString('en-IN', {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric'
-                        }) : '—'}
-                      </td>
-
-                      <td className="px-5 py-3.5 text-right">
-                        <Link 
-                          to={`/admin/applications/${a.id}`} 
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[#123B6D] hover:bg-[#0B2748] text-white text-xs font-semibold shadow-xs transition-colors"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>Review</span>
-                          <ArrowUpRight className="w-3 h-3 ml-0.5 opacity-80" />
-                        </Link>
-                      </td>
+            <div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#E4E7EC] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
+                      <th className="px-5 py-3">Applicant Name</th>
+                      <th className="px-5 py-3">Requested Amount</th>
+                      <th className="px-5 py-3">Tenure</th>
+                      <th className="px-5 py-3">Current Step</th>
+                      <th className="px-5 py-3">Status</th>
+                      <th className="px-5 py-3">Submission Date</th>
+                      <th className="px-5 py-3 text-right">Action</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-[#E4E7EC]">
+                    {paginatedApps.map((a) => (
+                      <tr key={a.id} className="hover:bg-[#F8FAFC] transition-colors">
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded bg-[#EAF2FB] text-[#123B6D] flex items-center justify-center font-bold text-xs shrink-0 border border-[#C7DDF3]">
+                              {a.applicantName ? a.applicantName.charAt(0).toUpperCase() : 'U'}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="font-semibold text-[#172033] truncate">
+                                {a.applicantName || 'Anonymous Applicant'}
+                              </p>
+                              <p className="text-[11px] text-[#667085] font-mono truncate max-w-[170px]">
+                                {a.email || a.phone}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="px-5 py-3.5 font-mono font-bold text-[#172033] tabular text-xs">
+                          {a.loanAmountRequested 
+                            ? `₹${Number(a.loanAmountRequested).toLocaleString('en-IN')}` 
+                            : '—'}
+                        </td>
+
+                        <td className="px-5 py-3.5 text-[#344054]">
+                          {a.tenure ? `${a.tenure} Mo` : '—'}
+                        </td>
+
+                        <td className="px-5 py-3.5">
+                          <span className="text-[11px] font-medium text-[#344054] bg-[#F2F4F7] px-2 py-0.5 rounded border border-[#E4E7EC]">
+                            {STAGE_LABELS[a.stage] || a.stage}
+                          </span>
+                        </td>
+
+                        <td className="px-5 py-3.5">
+                          <StageBadge status={a.status} />
+                        </td>
+
+                        <td className="px-5 py-3.5 text-[#667085] text-xs font-mono">
+                          {a.submittedAt ? new Date(a.submittedAt).toLocaleDateString('en-IN', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric'
+                          }) : '—'}
+                        </td>
+
+                        <td className="px-5 py-3.5 text-right">
+                          <Link 
+                            to={`/admin/applications/${a.id}`} 
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[#123B6D] hover:bg-[#0B2748] text-white text-xs font-semibold shadow-xs transition-colors"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>Review</span>
+                            <ArrowUpRight className="w-3 h-3 ml-0.5 opacity-80" />
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Pagination
+                currentPage={page}
+                totalItems={filteredApps.length}
+                pageSize={PAGE_SIZE}
+                onPageChange={setPage}
+                label="applications"
+              />
             </div>
           )
         )}
@@ -366,55 +396,64 @@ export default function AdminDashboard() {
               <p className="text-xs text-[#667085]">Approved and disbursed loans will appear in this book.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[#E4E7EC] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
-                    <th className="px-5 py-3">Borrower</th>
-                    <th className="px-5 py-3">Loan Amount</th>
-                    <th className="px-5 py-3">Tenure / Rate</th>
-                    <th className="px-5 py-3">Monthly EMI</th>
-                    <th className="px-5 py-3">Disbursement Bank</th>
-                    <th className="px-5 py-3">Status</th>
-                    <th className="px-5 py-3 text-right">Dossier</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E4E7EC]">
-                  {filteredLoans.map((l) => (
-                    <tr key={l.applicationId} className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="px-5 py-3.5">
-                        <div className="font-semibold text-[#172033]">{l.borrowerName}</div>
-                        <div className="text-[11px] text-[#667085] font-mono">{l.email || l.phone}</div>
-                      </td>
-                      <td className="px-5 py-3.5 font-mono font-bold text-[#15803D]">
-                        ₹{Number(l.loanAmount).toLocaleString('en-IN')}
-                      </td>
-                      <td className="px-5 py-3.5 text-[#344054]">
-                        {l.tenureMonths} Months @ {l.interestRate}% p.a.
-                      </td>
-                      <td className="px-5 py-3.5 font-mono font-semibold text-[#123B6D]">
-                        ₹{Math.round(l.emi).toLocaleString('en-IN')} / mo
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <div className="text-[#172033] font-medium">{l.bankName || 'Bank on file'}</div>
-                        <div className="text-[11px] text-[#667085] font-mono">{l.accountNumber ? `••••${l.accountNumber.slice(-4)}` : '—'}</div>
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <StageBadge status={l.status} />
-                      </td>
-                      <td className="px-5 py-3.5 text-right">
-                        <Link 
-                          to={`/admin/applications/${l.applicationId}`} 
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-[#D0D5DD] hover:bg-[#F2F4F7] text-[#344054] text-xs font-semibold shadow-xs transition-colors"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>View</span>
-                        </Link>
-                      </td>
+            <div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#E4E7EC] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
+                      <th className="px-5 py-3">Borrower</th>
+                      <th className="px-5 py-3">Loan Amount</th>
+                      <th className="px-5 py-3">Tenure / Rate</th>
+                      <th className="px-5 py-3">Monthly EMI</th>
+                      <th className="px-5 py-3">Disbursement Bank</th>
+                      <th className="px-5 py-3">Status</th>
+                      <th className="px-5 py-3 text-right">Dossier</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-[#E4E7EC]">
+                    {paginatedLoans.map((l) => (
+                      <tr key={l.applicationId} className="hover:bg-[#F8FAFC] transition-colors">
+                        <td className="px-5 py-3.5">
+                          <div className="font-semibold text-[#172033]">{l.borrowerName}</div>
+                          <div className="text-[11px] text-[#667085] font-mono">{l.email || l.phone}</div>
+                        </td>
+                        <td className="px-5 py-3.5 font-mono font-bold text-[#15803D]">
+                          ₹{Number(l.loanAmount).toLocaleString('en-IN')}
+                        </td>
+                        <td className="px-5 py-3.5 text-[#344054]">
+                          {l.tenureMonths} Months @ {l.interestRate}% p.a.
+                        </td>
+                        <td className="px-5 py-3.5 font-mono font-semibold text-[#123B6D]">
+                          ₹{Math.round(l.emi).toLocaleString('en-IN')} / mo
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <div className="text-[#172033] font-medium">{l.bankName || 'Bank on file'}</div>
+                          <div className="text-[11px] text-[#667085] font-mono">{l.accountNumber ? `••••${l.accountNumber.slice(-4)}` : '—'}</div>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <StageBadge status={l.status} />
+                        </td>
+                        <td className="px-5 py-3.5 text-right">
+                          <Link 
+                            to={`/admin/applications/${l.applicationId}`} 
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-[#D0D5DD] hover:bg-[#F2F4F7] text-[#344054] text-xs font-semibold shadow-xs transition-colors"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>View</span>
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Pagination
+                currentPage={page}
+                totalItems={filteredLoans.length}
+                pageSize={PAGE_SIZE}
+                onPageChange={setPage}
+                label="loans"
+              />
             </div>
           )
         )}
@@ -433,50 +472,59 @@ export default function AdminDashboard() {
               <p className="text-xs text-[#667085]">Registered customer accounts will appear here.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[#E4E7EC] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
-                    <th className="px-5 py-3">Customer Name</th>
-                    <th className="px-5 py-3">Contact Email</th>
-                    <th className="px-5 py-3">Mobile Number</th>
-                    <th className="px-5 py-3">Verification</th>
-                    <th className="px-5 py-3">Applications</th>
-                    <th className="px-5 py-3">Latest Status</th>
-                    <th className="px-5 py-3">Joined Date</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E4E7EC]">
-                  {filteredCustomers.map((c) => (
-                    <tr key={c.id} className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="px-5 py-3.5 font-semibold text-[#172033]">
-                        {c.name}
-                      </td>
-                      <td className="px-5 py-3.5 text-[#344054] font-mono">
-                        {c.email || '—'}
-                      </td>
-                      <td className="px-5 py-3.5 text-[#344054] font-mono">
-                        {c.phone ? `+91 ${c.phone}` : '—'}
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <div className="flex items-center gap-1.5">
-                          <span className={`w-2 h-2 rounded-full ${c.emailVerified ? 'bg-[#15803D]' : 'bg-[#D0D5DD]'}`} />
-                          <span className="text-[11px] text-[#667085]">{c.emailVerified ? 'Email Verified' : 'Unverified'}</span>
-                        </div>
-                      </td>
-                      <td className="px-5 py-3.5 text-[#344054] font-semibold">
-                        {c.totalApplications}
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <StageBadge status={c.latestStatus} />
-                      </td>
-                      <td className="px-5 py-3.5 text-[#667085] text-xs font-mono">
-                        {c.registeredAt ? new Date(c.registeredAt).toLocaleDateString('en-IN') : '—'}
-                      </td>
+            <div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#E4E7EC] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
+                      <th className="px-5 py-3">Customer Name</th>
+                      <th className="px-5 py-3">Contact Email</th>
+                      <th className="px-5 py-3">Mobile Number</th>
+                      <th className="px-5 py-3">Verification</th>
+                      <th className="px-5 py-3">Applications</th>
+                      <th className="px-5 py-3">Latest Status</th>
+                      <th className="px-5 py-3">Joined Date</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-[#E4E7EC]">
+                    {paginatedCustomers.map((c) => (
+                      <tr key={c.id} className="hover:bg-[#F8FAFC] transition-colors">
+                        <td className="px-5 py-3.5 font-semibold text-[#172033]">
+                          {c.name}
+                        </td>
+                        <td className="px-5 py-3.5 text-[#344054] font-mono">
+                          {c.email || '—'}
+                        </td>
+                        <td className="px-5 py-3.5 text-[#344054] font-mono">
+                          {c.phone ? `+91 ${c.phone}` : '—'}
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center gap-1.5">
+                            <span className={`w-2 h-2 rounded-full ${c.emailVerified ? 'bg-[#15803D]' : 'bg-[#D0D5DD]'}`} />
+                            <span className="text-[11px] text-[#667085]">{c.emailVerified ? 'Email Verified' : 'Unverified'}</span>
+                          </div>
+                        </td>
+                        <td className="px-5 py-3.5 text-[#344054] font-semibold">
+                          {c.totalApplications}
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <StageBadge status={c.latestStatus} />
+                        </td>
+                        <td className="px-5 py-3.5 text-[#667085] text-xs font-mono">
+                          {c.registeredAt ? new Date(c.registeredAt).toLocaleDateString('en-IN') : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Pagination
+                currentPage={page}
+                totalItems={filteredCustomers.length}
+                pageSize={PAGE_SIZE}
+                onPageChange={setPage}
+                label="customers"
+              />
             </div>
           )
         )}

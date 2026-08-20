@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import api, { apiErrorMessage } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { Button, Field, inputClass, Alert } from '../components/ui';
@@ -11,15 +11,15 @@ import {
   Zap, 
   CheckCircle2, 
   ArrowRight, 
+  ArrowLeft,
   Eye, 
   EyeOff, 
   KeyRound, 
-  Building2, 
   LockKeyhole,
   UserCheck,
   Shield,
   Activity,
-  FileCheck2
+  FileCheck
 } from 'lucide-react';
 
 export default function Login() {
@@ -41,33 +41,45 @@ export default function Login() {
   return (
     <div className="min-h-[calc(100vh-140px)] flex flex-col items-center justify-center p-4 sm:p-6">
       
-      {/* Top Portal Switcher Pill */}
-      <div className="mb-5 bg-white border border-[#E4E7EC] p-1 rounded-lg shadow-xs flex items-center gap-1">
-        <button
-          type="button"
-          onClick={() => { setPortal('customer'); }}
-          className={`px-4 py-2 rounded-md text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all ${
-            portal === 'customer'
-              ? 'bg-[#123B6D] text-white shadow-xs'
-              : 'text-[#667085] hover:text-[#172033] hover:bg-[#F8FAFC]'
-          }`}
+      {/* Top Header Bar: Back to Home + Portal Switcher */}
+      <div className="w-full max-w-4xl mb-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-white border border-[#D0D5DD] hover:bg-[#F9FAFB] hover:border-[#123B6D] text-xs font-semibold text-[#344054] hover:text-[#123B6D] transition-all shadow-xs group"
+          title="Return to Ezfinanz Public Home Page"
         >
-          <UserCheck className="w-4 h-4" />
-          <span>Borrower / Customer Portal</span>
-        </button>
+          <ArrowLeft className="w-4 h-4 text-[#123B6D] group-hover:-translate-x-0.5 transition-transform" />
+          <span>Back to Home</span>
+        </Link>
 
-        <button
-          type="button"
-          onClick={() => { setPortal('admin'); }}
-          className={`px-4 py-2 rounded-md text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all ${
-            portal === 'admin'
-              ? 'bg-[#0B2748] text-white shadow-xs ring-2 ring-[#70D7CB]/40'
-              : 'text-[#667085] hover:text-[#172033] hover:bg-[#F8FAFC]'
-          }`}
-        >
-          <Shield className="w-4 h-4 text-[#70D7CB]" />
-          <span>Admin / Underwriter Portal</span>
-        </button>
+        {/* Top Portal Switcher Pill */}
+        <div className="bg-white border border-[#E4E7EC] p-1 rounded-lg shadow-xs flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => { setPortal('customer'); }}
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-md text-xs sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 transition-all ${
+              portal === 'customer'
+                ? 'bg-[#123B6D] text-white shadow-xs'
+                : 'text-[#667085] hover:text-[#172033] hover:bg-[#F8FAFC]'
+            }`}
+          >
+            <UserCheck className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
+            <span>Borrower Portal</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { setPortal('admin'); }}
+            className={`px-3 sm:px-4 py-1.5 sm:py-2 rounded-md text-xs sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 transition-all ${
+              portal === 'admin'
+                ? 'bg-[#0B2748] text-white shadow-xs ring-2 ring-[#70D7CB]/40'
+                : 'text-[#667085] hover:text-[#172033] hover:bg-[#F8FAFC]'
+            }`}
+          >
+            <Shield className="w-3.5 sm:w-4 h-3.5 sm:h-4 text-[#70D7CB]" />
+            <span>Admin Portal</span>
+          </button>
+        </div>
       </div>
 
       {/* Main Authentication Card */}
@@ -79,9 +91,9 @@ export default function Login() {
         {portal === 'customer' ? (
           <div className="lg:col-span-5 bg-[#0B2748] text-white p-8 sm:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#1E3A8A]/30">
             <div>
-              {/* Brand Logo */}
-              <div className="flex items-center gap-3 mb-8">
-                <div className="w-9 h-9 rounded-md bg-[#123B6D] text-white flex items-center justify-center font-bold text-lg border border-white/20">
+              {/* Brand Logo with Link to Home */}
+              <Link to="/" className="flex items-center gap-3 mb-8 group hover:opacity-90 transition-opacity" title="Back to Ezfinanz Home">
+                <div className="w-9 h-9 rounded-md bg-[#123B6D] text-white flex items-center justify-center font-bold text-lg border border-white/20 shadow-xs">
                   E
                 </div>
                 <div>
@@ -92,7 +104,7 @@ export default function Login() {
                     Instant Personal Credit Platform
                   </span>
                 </div>
-              </div>
+              </Link>
 
               {/* Headline */}
               <h1 className="text-2xl sm:text-3xl font-bold leading-tight mb-3 text-white">
@@ -147,8 +159,8 @@ export default function Login() {
           /* Admin / Underwriter Left Panel */
           <div className="lg:col-span-5 bg-[#07172C] text-white p-8 sm:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#0E2E56]">
             <div>
-              {/* Official Underwriting Badge */}
-              <div className="flex items-center gap-3 mb-8">
+              {/* Official Underwriting Badge with Link to Home */}
+              <Link to="/" className="flex items-center gap-3 mb-8 group hover:opacity-90 transition-opacity" title="Back to Ezfinanz Home">
                 <div className="w-9 h-9 rounded-md bg-[#123B6D] text-[#70D7CB] flex items-center justify-center font-bold text-lg border border-[#70D7CB]/40 shadow-xs">
                   <Shield className="w-5 h-5" />
                 </div>
@@ -163,7 +175,7 @@ export default function Login() {
                     Credit Origination System
                   </span>
                 </div>
-              </div>
+              </Link>
 
               {/* Headline */}
               <h1 className="text-2xl sm:text-3xl font-bold leading-tight mb-3 text-white">
@@ -185,7 +197,7 @@ export default function Login() {
                 </div>
 
                 <div className="flex items-start gap-3 text-xs text-slate-200">
-                  <FileCheck2 className="w-4 h-4 text-[#70D7CB] shrink-0 mt-0.5" />
+                  <FileCheck className="w-4 h-4 text-[#70D7CB] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold text-white">Underwriting Decision Suite</p>
                     <p className="text-slate-400 text-[11px]">Approve with sanction terms, reject with reasons, or request missing documents.</p>

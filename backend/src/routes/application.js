@@ -303,7 +303,7 @@ router.post('/emi/select', requireApp, async (req, res, next) => {
 });
 
 // --- Step 6: Bank account ---
-router.post('/bank-account', requireApp, async (req, res, next) => {
+router.post(['/bank', '/bank-account'], requireApp, async (req, res, next) => {
   try {
     const { accountHolderName, accountNumber, ifscCode, bankName } = req.body;
     if (!accountHolderName || !accountHolderName.trim()) {

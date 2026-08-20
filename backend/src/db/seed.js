@@ -18,7 +18,7 @@ async function upsertAdmin(email, password) {
 }
 
 async function main() {
-  await initDb(); // safe to re-run — CREATE TABLE IF NOT EXISTS
+  await initDb();
   await upsertAdmin('admin@ezfinanz.com', 'Admin@123');
   console.log('Seed complete.');
   await pool.end();

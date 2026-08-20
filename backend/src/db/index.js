@@ -10,14 +10,14 @@ dotenv.config();
 export const pool = process.env.DATABASE_URL
   ? mysql.createPool(process.env.DATABASE_URL)
   : mysql.createPool({
-      host: process.env.MYSQL_HOST || 'localhost',
-      port: Number(process.env.MYSQL_PORT) || 3306,
-      user: process.env.MYSQL_USER || 'root',
-      password: process.env.MYSQL_PASSWORD || 'root',
-      database: process.env.MYSQL_DATABASE || 'ezfinanz',
-      waitForConnections: true,
-      connectionLimit: 10,
-    });
+    host: process.env.MYSQL_HOST || 'localhost',
+    port: Number(process.env.MYSQL_PORT) || 3306,
+    user: process.env.MYSQL_USER || 'root',
+    password: process.env.MYSQL_PASSWORD || 'root',
+    database: process.env.MYSQL_DATABASE || 'ezfinanz',
+    waitForConnections: true,
+    connectionLimit: 10,
+  });
 
 /**
  * Tiny sqlite-style compatibility layer over `mysql2`.
@@ -181,7 +181,7 @@ export async function initDb() {
     await pool.query(stmt);
   }
 
-  // Safe migration for audit fields in existing databases
+
   await addColumnIfNotExists('applications', 'reviewed_by', 'VARCHAR(36) NULL');
   await addColumnIfNotExists('applications', 'reviewed_at', 'DATETIME NULL');
   await addColumnIfNotExists('applications', 'decision', 'VARCHAR(30) NULL');

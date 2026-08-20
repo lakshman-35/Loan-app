@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LogOut, ShieldCheck, User as UserIcon, Building2 } from 'lucide-react';
+import { LogOut, ShieldCheck, User as UserIcon } from 'lucide-react';
 
 export default function Layout({ children }) {
   const { user, logout } = useAuth();
@@ -22,7 +22,7 @@ export default function Layout({ children }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           {/* Brand Logo */}
           <Link 
-            to={isAdmin ? "/admin/dashboard" : "/"} 
+            to={isAdmin ? "/admin/dashboard" : "/customer/dashboard"} 
             className="flex items-center gap-3 group focus:outline-none"
           >
             <div className="w-9 h-9 rounded-md bg-[#123B6D] text-white flex items-center justify-center font-bold text-lg shadow-xs">
@@ -46,7 +46,7 @@ export default function Layout({ children }) {
             <div className="flex items-center gap-3 sm:gap-4 text-sm">
               {/* Navigation links for admin */}
               {isAdmin && (
-                <div className="flex items-center gap-2 mr-2">
+                <div className="flex items-center gap-2 mr-1">
                   <Link 
                     to="/admin" 
                     className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${

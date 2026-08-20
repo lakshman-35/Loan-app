@@ -134,7 +134,7 @@ export default function EligibilityStep({ appData, onAdvance }) {
         existingDebts: Number(form.existingDebts) || 0,
         creditScore: Number(form.creditScore),
       });
-      setResult(data.eligibility);
+      setResult(data.eligibility || data);
     } catch (err) { 
       setError(apiErrorMessage(err)); 
     } finally { 
@@ -166,7 +166,7 @@ export default function EligibilityStep({ appData, onAdvance }) {
 
       <Alert>{error}</Alert>
 
-      <form onSubmit={evaluate} className="space-y-6">
+      <form onSubmit={submit} className="space-y-6">
         {/* Income & Requested Loan Details */}
         <div className="bg-[#F8FAFC] p-5 sm:p-6 rounded-lg border border-[#E4E7EC]">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[#344054] mb-4 flex items-center gap-2">
@@ -351,7 +351,10 @@ export default function EligibilityStep({ appData, onAdvance }) {
             <div className="mb-5 bg-white rounded-md p-3.5 border border-black/5">
               <p className="text-xs font-bold uppercase tracking-wider mb-1.5 text-[#344054]">Assessment Notes:</p>
               <ul className="text-xs space-y-1 text-[#475467]">
-                {(typeof result.reasons === 'string' ? JSON.parse(result.reasons) : result.reasons).map((r, i) => (
+                {(Array.isArray(result.reasons) 
+                  ? result.reasons 
+                  : (typeof result.reasons === 'string' ? (result.reasons.startsWith('[') ? JSON.parse(result.reasons) : [result.reasons]) : [])
+                ).map((r, i) => (
                   <li key={i} className="flex items-start gap-1.5">
                     <span className="text-[#123B6D] font-bold">•</span>
                     <span>{r}</span>

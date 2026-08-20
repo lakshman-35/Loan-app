@@ -4,7 +4,9 @@ import {
   CheckCircle2, 
   Info, 
   Loader2, 
-  AlertTriangle 
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 
 export function Button({ 
@@ -199,3 +201,80 @@ export function PageHeader({ title, description, badge, actions }) {
     </div>
   );
 }
+
+export function Pagination({ currentPage, totalItems, pageSize = 10, onPageChange, label = 'records' }) {
+  const totalPages = Math.ceil(totalItems / pageSize) || 1;
+  if (totalItems <= 0) return null;
+
+  const startItem = (currentPage - 1) * pageSize + 1;
+  const endItem = Math.min(currentPage * pageSize, totalItems);
+
+  const getPageNumbers = () => {
+    const pages = [];
+    if (totalPages <= 5) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+      if (currentPage <= 3) {
+        pages.push(1, 2, 3, 4, '...', totalPages);
+      } else if (currentPage >= totalPages - 2) {
+        pages.push(1, '...', totalPages - 3, totalPages - 2, totalPages - 1, totalPages);
+      } else {
+        pages.push(1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages);
+      }
+    }
+    return pages;
+  };
+
+  return (
+    <div className="px-5 py-3.5 bg-white border-t border-[#E4E7EC] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div className="text-[#667085]">
+        Showing <span className="font-semibold text-[#172033]">{startItem}</span> to{' '}
+        <span className="font-semibold text-[#172033]">{endItem}</span> of{' '}
+        <span className="font-semibold text-[#172033]">{totalItems}</span> {label}
+      </div>
+
+      <div className="flex items-center gap-1.5">
+        <button
+          onClick={() => onPageChange(currentPage - 1)}
+          disabled={currentPage <= 1}
+          className="p-1.5 rounded-md border border-[#D0D5DD] bg-white text-[#344054] hover:bg-[#F9FAFB] disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-xs"
+          title="Previous page"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+
+        <div className="flex items-center gap-1">
+          {getPageNumbers().map((p, idx) =>
+            p === '...' ? (
+              <span key={`ellipsis-${idx}`} className="px-2 py-1 text-[#98A2B3] select-none">
+                …
+              </span>
+            ) : (
+              <button
+                key={p}
+                onClick={() => onPageChange(p)}
+                className={`min-w-[32px] h-8 px-2 rounded-md font-semibold text-xs transition-colors ${
+                  currentPage === p
+                    ? 'bg-[#123B6D] text-white shadow-xs'
+                    : 'text-[#344054] hover:bg-[#F2F4F7] border border-transparent'
+                }`}
+              >
+                {p}
+              </button>
+            )
+          )}
+        </div>
+
+        <button
+          onClick={() => onPageChange(currentPage + 1)}
+          disabled={currentPage >= totalPages}
+          className="p-1.5 rounded-md border border-[#D0D5DD] bg-white text-[#344054] hover:bg-[#F9FAFB] disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-xs"
+          title="Next page"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
