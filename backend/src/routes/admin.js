@@ -9,10 +9,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadsDir = path.join(__dirname, '..', 'uploads');
 
 const router = Router();
-// Protect ALL admin routes with token verification and admin role check
+
 router.use(requireAuth, requireAdmin);
 
-// --- 1. Dashboard: list all applications with comprehensive metrics ---
+
 router.get('/applications', async (req, res, next) => {
   try {
     const rows = await db.prepare(`
